@@ -1,0 +1,33 @@
+# ServiceAccount : compte de service pour tes microservices
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: microservice-sa
+  namespace: default
+---
+# Role : définit ce que ce compte a le droit de faire
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: microservice-role
+  namespace: default
+rules:
+# Autoriser seulement la lecture des Pods et Services
+- apiGroups: [""]
+  resources: ["pods", "services"]
+  verbs: ["get", "list"]
+---
+# RoleBinding : associe le Role au ServiceAccount
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: microservice-rolebinding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: microservice-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: microservice-role
+  apiGroup: rbac.authorization.k8s.io

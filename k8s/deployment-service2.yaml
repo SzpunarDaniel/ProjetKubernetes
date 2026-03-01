@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service2-deployment
+  labels:
+    app: service2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service2
+  template:
+    metadata:
+      labels:
+        app: service2
+    spec:
+      imagePullSecrets:
+      - name: dockerhub-secret
+      containers:
+      - name: service2
+        image: szpunardaniel/service2:latest
+        ports:
+        - containerPort: 8081
+        env:
+        # Variable d'environnement qui surcharge application.properties
+        - name: SERVICE1_URL
+          value: "http://service1-service"  # DNS interne Kubernetes
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service2-service
+spec:
+  selector:
+    app: service2
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8081
+  type: ClusterIP
